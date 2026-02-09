@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Books - NR Library</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #41699c, #dde6f1);
+    }
+    header {
+      background-color: #2c3e50;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Times New Roman', Times, serif;
+      padding: 10px 20px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+    }
+    .logo img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+    .logo span {
+      font-size: 20px;
+      font-weight: bold;
+    }
+    nav a, nav button {
+      color: white;
+      margin: 0 10px;
+      font-weight: bold;
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+    nav a:hover, nav button:hover {
+      color: #f81d1d;
+    }
+    main.container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    main h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    #search {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto 30px;
+      display: block;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+    }
+    .book-item {
+      aspect-ratio: 2/3;
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+    .book-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+      
+    }
+    .book-item img:hover {
+      transform: scale(1.05);
+    }
+
+    footer {
+      background-color: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 40px;
+      font-size: 14px;
+    }
+    /* modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+      animation: fadeIn 0.4s ease;
+      text-align: center;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .close-btn {
+      position: absolute;
+      right: 15px;
+      top: 10px;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close-btn:hover {
+      color: red;
+    }
+    .modal-content button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .read-btn {
+      background-color: #2654d4;
+      color: white;
+    }
+    .wishlist-btn {
+      background-color: #1ab7e7;
+      color: white;
+    }
+    .read-btn:hover, .wishlist-btn:hover {
+      opacity: 0.8;
+    }
+    nav a.active {
+      color: #1b0404;
+      border-bottom: 2px solid #f81d1d;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="C:\Users\raksh\Downloads\librarylogo.jpg" alt="Library Logo"/>
+      <span>NR Library Centre</span>
+    </div>
+    <nav>
+      <a href="index.html" class="">HOME</a>
+      <a href="books.html" class="active">BOOKS</a>
+      <a href="about.html" class="">ABOUT</a>
+      <a href="contact.html" class="">CONTACT</a>
+      <button id="logoutBtn">LOGOUT</button>
+    </nav>
+  </header>
+  <main class="container">
+    <h1>Available Books</h1>
+    <input type="text" id="search" placeholder="Search books...">
+    <div class="book-grid" id="bookList"></div>
+  </main>
+  <div id="book-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <h2 id="modal-title"></h2>
+      <p id="modal-author"></p>
+      <p id="modal-category"></p>
+      <button id="markReadBtn" class="read-btn">Mark as Read</button>
+      <button id="wishlistBtn" class="wishlist-btn">Add to Wishlist</button>
+    </div>
+  </div>
+
+   <footer>
+    &copy; 2025 NR Library Centre. All rights reserved.
+   </footer>
+
+  <script>
+    if (localStorage.getItem("loggedIn") !== "true") window.location.href = "index.html";
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("loggedIn");
+      window.location.href = "index.html";
+    });
+
+    const books = [
+      { id: 1, title: "The Great Gatsby", author:"F. Scott Fitzgerald", category:"Classic",image: "C:/Users/raksh/Downloads/booksss/img1.jpg" },
+      { id: 2, title: "1984",author:"George Orwell", category:"Dystopian",image: "C:/Users/raksh/Downloads/booksss/img2.jpg" },
+      { id: 3, title: "Pride and Prejudice", author:"Jane Austen", category:"Romance", image: "C:/Users/raksh/Downloads/booksss/image3.jpg" },
+      { id: 4, title: "Harry Potter",author:"J.K. Rowling",category:"Fantacy", image: "C:/Users/raksh/Downloads/booksss/img4.jpg" },
+      { id: 5, title: "Moby Dick", author:"Herman Melville",category:"Classic", image: "C:/Users/raksh/Downloads/booksss/img5.jpg" },
+      { id: 6, title: "Matilda", author:"Roald Dahl", category:"Kids",image: "C:/Users/raksh/Downloads/booksss/img6.jpg" },
+      { id: 7, title: "The Jungle Book", author:"Rudyard Kipling", category:"Kids", image: "C:/Users/raksh/Downloads/booksss/img7.jpg" },
+      { id: 8, title: "Treasure Island",  author:"Robert Louis Stevenson",category:"Adventure",image: "C:/Users/raksh/Downloads/booksss/img8.jpg" },
+      { id: 9, title: "The Hobbit", author:"J.R.R. Tolkien",category:"Fantacy", image: "C:/Users/raksh/Downloads/booksss/img9.jpg" },
+      { id: 10, title: "The Diary of a Young Girl", author:"Anne Frank", category:"History",image: "C:/Users/raksh/Downloads/booksss/img10.jpg" },
+      { id: 11, title: "Charlotte's Web",author:"E.B. White",category:"Kids", image: "C:/Users/raksh/Downloads/booksss/img11.jpg" },
+      { id: 12, title: "Little Women",author:"Louisa May Alcott",category:"Classic",image: "C:/Users/raksh/Downloads/booksss/img12.jpg" },
+      { id: 13, title: "Percy Jackson", author:"Rick Riordan", category:"Fantacy", image: "C:/Users/raksh/Downloads/booksss/img13.jpg" },
+      { id: 14, title: "Sherlock Holmes",author:"Arthur Conan Doyle", category:"Mystery",image: "C:/Users/raksh/Downloads/booksss/img14.jpg" },
+      { id: 15, title: "Around the World in 80 Days",author:"Jules Verne",category:"Adventure", image: "C:/Users/raksh/Downloads/booksss/img15.jpg" },
+      { id: 16, title: "Robin Hood",author:"Howard Pyle",category:"Adventure", image: "C:/Users/raksh/Downloads/booksss/img16.jpg" },
+      { id: 17, title: "The Alchemist",author:"Paulo Coelho",  category:"Fiction", image: "C:/Users/raksh/Downloads/booksss/img17.jpg" },
+      { id: 18, title: "A Brief History of Time", author:"Stephen Hawking", category:"Science", image: "C:/Users/raksh/Downloads/booksss/img18.jpg" },
+      { id: 19, title: "Sapiens", author:"Yuval Noah Harari", category:"History",image: "C:/Users/raksh/Downloads/booksss/img19.jpg" },
+      { id: 20, title: "Anne of Green Gables", author:"L.M. Montgomery",category:"Kids", image: "C:/Users/raksh/Downloads/booksss/img20.jpg" },
+      { id: 21, title: "The Secret Garden", author:"Frances Hodgson burnett", category:"Kids",image: "C:/Users/raksh/Downloads/booksss/img21.jpg" }
+    ];
+
+    const bookList = document.getElementById("bookList");
+    const search = document.getElementById("search");
+    const modal = document.getElementById("book-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalAuthor = document.getElementById("modal-author");
+    const modalCategory = document.getElementById("modal-category");
+    const markReadBtn = document.getElementById("markReadBtn");
+    const wishlistBtn = document.getElementById("wishlistBtn");
+
+    let currentBookId = null;
+    let readBooks = [];
+    let wishlistBooks = [];
+
+
+    function displayBooks(filteredBooks) {
+      bookList.innerHTML = "";
+      filteredBooks.forEach(book => {
+        const item = document.createElement("div");
+        item.className = "book-item";
+        const img = document.createElement("img");
+        img.src = book.image;
+        img.alt = book.title;
+        img.addEventListener("click", () => openModal(book));
+        item.appendChild(img);
+        bookList.appendChild(item);
+      });
+    }
+
+    function openModal(book) {
+      currentBookId = book.id;
+      modalTitle.textContent = book.title;
+      modalAuthor.textContent = "Author: " + book.author;
+      modalCategory.textContent = "Category: " + (book.category || "Unknown");
+
+      markReadBtn.textContent = readBooks.includes(book.id) ? "Mark as Unread" : "Mark as Read";
+      wishlistBtn.textContent = wishlistBooks.includes(book.id) ? "Remove from Wishlist" : "Add to Wishlist";
+      modal.style.display = "flex";
+    }
+
+    document.querySelector(".close-btn").addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+    window.addEventListener("click", e => {
+      if (e.target == modal) modal.style.display = "none";
+    });
+
+    markReadBtn.addEventListener("click", () => {
+      if (!currentBookId) return;
+      if (readBooks.includes(currentBookId)) {
+        readBooks = readBooks.filter(id => id !== currentBookId);
+        markReadBtn.textContent = "Mark as Read";
+        alert("Marked as Unread");
+      } else {
+        readBooks.push(currentBookId);
+        markReadBtn.textContent = "Mark as Unread";
+        alert("Marked as Read");
+      }
+    });
+
+    wishlistBtn.addEventListener("click", () => {
+      if (!currentBookId) return;
+      if (wishlistBooks.includes(currentBookId)) {
+        wishlistBooks = wishlistBooks.filter(id => id !== currentBookId);
+        wishlistBtn.textContent = "Add to Wishlist";
+        alert("Removed from Wishlist");
+      } else {
+        wishlistBooks.push(currentBookId);
+        wishlistBtn.textContent = "Remove from Wishlist";
+        alert("Added to Wishlist");
+      }
+    });
+
+
+    search.addEventListener("input", () => {
+      const key = search.value.toLowerCase();
+      const filtered = books.filter(b => b.title.toLowerCase().includes(key));
+      displayBooks(filtered);
+    });
+
+    displayBooks(books); // initial load
+  </script>
+
+  
+
+</body>
+</html>
